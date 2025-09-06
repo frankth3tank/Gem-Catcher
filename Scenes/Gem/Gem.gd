@@ -1,6 +1,12 @@
 extends Area2D
 
-const SPEED: float = 100.0
+class_name Gem
+
+signal gem_off_screen
+
+const SPEED: float = 200.0
+
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -11,7 +17,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	position.y += SPEED * delta
 
-	if position.y > get_viewport_rect().end.y:
-		print("Gem out of bounds")
-		set_process(false)
-		queue_free()
+	if position.y > Game.get_vpr().end.y:
+		gem_off_screen.emit()
+		die()
+
+func die() -> void:
+	set_process(false)
+	queue_free()
+
+func _on_area_entered(_area:Area2D) -> void:
+	die()
